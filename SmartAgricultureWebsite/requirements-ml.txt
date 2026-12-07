@@ -1,8 +1,0 @@
-# Optional: only needed to TRAIN or RUN the leaf-disease CNN (ml/train_leaf_cnn.py)
-# or regenerate PNG research plots (federated/make_figures.py).
-# Install with:  pip install -r requirements-ml.txt
-# On Windows/Linux without a GPU, the CPU build is smaller:
-#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-matplotlib>=3.10.0
-torch>=2.2
-torchvision>=0.17
