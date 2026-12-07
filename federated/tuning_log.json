@@ -1,0 +1,104 @@
+{
+  "validation_seed": 100,
+  "rounds": 40,
+  "elapsed_seconds": 50.74,
+  "selected": {
+    "nonprivate_lr": 0.05,
+    "dp_lr": 0.6,
+    "best_mu_on_val_seed": 0.25,
+    "paper_default_nonprivate_lr": 0.05,
+    "paper_default_dp_lr": 0.4,
+    "paper_default_mu": 0.5
+  },
+  "nonprivate_lr_grid": [
+    {
+      "lr": 0.01,
+      "centralised_accuracy": 73.97,
+      "fedavg_accuracy": 64.7
+    },
+    {
+      "lr": 0.02,
+      "centralised_accuracy": 74.7,
+      "fedavg_accuracy": 68.8
+    },
+    {
+      "lr": 0.05,
+      "centralised_accuracy": 74.57,
+      "fedavg_accuracy": 71.4
+    },
+    {
+      "lr": 0.1,
+      "centralised_accuracy": 74.67,
+      "fedavg_accuracy": 70.8
+    },
+    {
+      "lr": 0.2,
+      "centralised_accuracy": 73.7,
+      "fedavg_accuracy": 69.03
+    }
+  ],
+  "dp_lr_grid": [
+    {
+      "lr": 0.1,
+      "fedprox_dp_s2_accuracy": 65.9,
+      "mean_epsilon": 12.78
+    },
+    {
+      "lr": 0.2,
+      "fedprox_dp_s2_accuracy": 67.1,
+      "mean_epsilon": 12.78
+    },
+    {
+      "lr": 0.4,
+      "fedprox_dp_s2_accuracy": 68.17,
+      "mean_epsilon": 12.78
+    },
+    {
+      "lr": 0.6,
+      "fedprox_dp_s2_accuracy": 68.37,
+      "mean_epsilon": 12.78
+    },
+    {
+      "lr": 0.8,
+      "fedprox_dp_s2_accuracy": 68.33,
+      "mean_epsilon": 12.78
+    }
+  ],
+  "mu_grid": [
+    {
+      "mu": 0.0,
+      "fedprox_accuracy": 71.4,
+      "worst_farm_accuracy": 58.0
+    },
+    {
+      "mu": 0.01,
+      "fedprox_accuracy": 71.37,
+      "worst_farm_accuracy": 58.0
+    },
+    {
+      "mu": 0.05,
+      "fedprox_accuracy": 71.27,
+      "worst_farm_accuracy": 57.0
+    },
+    {
+      "mu": 0.1,
+      "fedprox_accuracy": 71.33,
+      "worst_farm_accuracy": 57.0
+    },
+    {
+      "mu": 0.25,
+      "fedprox_accuracy": 71.57,
+      "worst_farm_accuracy": 58.0
+    },
+    {
+      "mu": 0.5,
+      "fedprox_accuracy": 71.13,
+      "worst_farm_accuracy": 58.0
+    },
+    {
+      "mu": 1.0,
+      "fedprox_accuracy": 70.53,
+      "worst_farm_accuracy": 57.0
+    }
+  ]
+}

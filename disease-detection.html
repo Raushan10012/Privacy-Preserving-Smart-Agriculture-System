@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crop Disease Detection | Smart Agriculture Platform</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>html.auth-pending body { visibility: hidden; }</style>
+  <script>
+    if (window.location.protocol !== "file:" && localStorage.getItem("agri_local_demo_auth") !== "1") {
+      document.documentElement.classList.add("auth-pending");
+      setTimeout(function () {
+        if (!window.__agriAuthResolved) {
+          document.documentElement.classList.remove("auth-pending");
+        }
+      }, 3000);
+    }
+  </script>
+  <script type="module" src="js/firebase-auth.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-[#f3f7ef] text-[#14291b] antialiased min-h-screen flex flex-col">
+
+  <!-- NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-[#143020]/95 border-b border-emerald-900/60 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="flex items-center space-x-3 group">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 group-hover:border-emerald-300/70 transition">
+            <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C6.5 2 2 6.5 2 12c0 3.5 1.8 6.5 4.5 8.2M12 2c5.5 0 10 4.5 10 10 0 3.5-1.8 6.5-4.5 8.2M12 2v20m0-12l4-4m-4 8l-4-4m4 8l4-4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-lg tracking-tight text-white">SmartAgri</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">IoT & AI</span>
+            </div>
+            <span class="text-[11px] block text-emerald-200/80 -mt-0.5">Smart Agriculture & Crop Health System</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-xs font-semibold">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-emerald-100/80 hover:text-white hover:bg-emerald-800/60 transition">Overview</a>
+        <a href="disease-detection.html" class="px-3 py-1.5 rounded-lg bg-emerald-500/25 text-emerald-100 border border-emerald-400/40 transition">Disease Scanner</a>
+        <a href="device-manager.html" class="px-3 py-1.5 rounded-lg text-emerald-100/80 hover:text-white hover:bg-emerald-800/60 transition">Device Manager</a>
+        <a href="telemetry.html" class="px-3 py-1.5 rounded-lg text-emerald-100/80 hover:text-white hover:bg-emerald-800/60 transition">Live Telemetry</a>
+        <a href="federated-learning.html" class="px-3 py-1.5 rounded-lg text-emerald-100/80 hover:text-white hover:bg-emerald-800/60 transition">FL & Privacy</a>
+      </nav>
+
+      <div class="flex items-center space-x-2">
+        <button onclick="startLiveCamera()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          <span>Open Camera</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 pb-6 border-b border-[#d7e3cf]">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+            <span>🌿 Foliar Pathology &amp; Gemini Vision Validator</span>
+          </div>
+          <button id="gemini-status-pill" type="button" onclick="toggleGeminiKeyPanel()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#eef4e8] text-[#35523d] border border-[#cbd9c2] hover:border-emerald-500 transition">
+            <span>✨ Gemini AI: Checking...</span>
+          </button>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#14291b]">Crop Disease Scanner &amp; Treatment Advisor</h1>
+        <p class="text-[#526b58] text-xs sm:text-sm mt-1 max-w-2xl">
+          Upload a photo or snap from your phone. Gemini Vision first verifies whether the photo is a real crop/leaf (not a human face or object), then generates a tailored report.
+        </p>
+      </div>
+      <div class="mt-4 md:mt-0 flex flex-wrap gap-2">
+        <button onclick="openMobilePairingModal()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          <span>Connect Mobile Camera</span>
+        </button>
+        <button onclick="startLiveCamera()" class="px-4 py-2 bg-white hover:bg-[#eef4e8] text-[#14291b] border border-[#cbd9c2] text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+          <span>Desktop Camera</span>
+        </button>
+        <button onclick="document.getElementById('leaf-file-input').click()" class="px-4 py-2 bg-white hover:bg-[#eef4e8] text-[#14291b] border border-[#cbd9c2] text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+          <span>Browse File</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Free Gemini API Key Configuration Bar -->
+    <div id="gemini-key-drawer" class="hidden mb-6 bg-white border border-amber-300 rounded-2xl p-4 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="text-xs">
+          <p class="font-bold text-[#14291b] flex items-center gap-1.5">
+            <span>🤖 Connect Free Google Gemini Vision API</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-semibold ml-1">Get Free Key ↗</a>
+          </p>
+          <p class="text-[#526b58] mt-0.5">
+            Enables real image understanding to separate crop leaves from human faces/objects. You can paste a key here or set <code class="px-1 py-0.5 rounded bg-[#f3f7ef] font-mono">GEMINI_API_KEY</code> in <code class="px-1 py-0.5 rounded bg-[#f3f7ef] font-mono">.env</code>.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <div class="relative flex-1 min-w-[220px]">
+            <input id="gemini-key-input" type="password" placeholder="AQ... or AIza... (Free Gemini API Key)" class="w-full pl-3 pr-9 py-2 rounded-xl border border-[#cbd9c2] bg-[#f7faf4] text-xs font-mono focus:outline-none focus:border-emerald-600">
+            <button id="toggle-gemini-key-vis" type="button" onclick="toggleGeminiKeyVisibility()" aria-label="Show Gemini API key" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#526b58] hover:text-emerald-700 text-xs">👁️</button>
+          </div>
+          <button type="button" onclick="saveGeminiKeyFromUI()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition">Save Key</button>
+          <button type="button" onclick="clearGeminiKeyFromUI()" class="px-3 py-2 rounded-xl bg-[#f3f7ef] hover:bg-[#e3ecdc] text-[#35523d] border border-[#cbd9c2] text-xs font-semibold transition">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden Native Inputs -->
+    <input type="file" id="leaf-file-input" accept="image/*" class="hidden">
+    <input type="file" id="camera-capture-input" accept="image/*" capture="environment" class="hidden">
+
+    <!-- UPLOAD & DIAGNOSTIC WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Left Column: Input & Image Preview -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Mobile Camera Pairing Callout Card -->
+        <div class="bg-gradient-to-r from-[#163824] to-[#1f4d32] text-white border border-emerald-800/50 p-4 rounded-2xl flex items-center justify-between gap-3 shadow-md">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center font-bold text-lg border border-emerald-300/30">
+              📱
+            </div>
+            <div>
+              <span class="text-xs font-bold text-white block">Connect Mobile Camera</span>
+              <span class="text-[11px] text-emerald-200/80 block">Snap leaves in the field, inspect here</span>
+            </div>
+          </div>
+          <button onclick="openMobilePairingModal()" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-[#14291b] font-bold text-xs rounded-xl shadow transition flex-shrink-0">
+            Pair Phone →
+          </button>
+        </div>
+
+        <!-- Drag and Drop Box -->
+        <div id="drop-zone" class="border-2 border-dashed border-[#bfd1b4] hover:border-emerald-600 rounded-2xl p-6 text-center transition cursor-pointer bg-white shadow-sm" onclick="document.getElementById('leaf-file-input').click()">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-700 mx-auto flex items-center justify-center text-2xl mb-3">
+            📤
+          </div>
+          <h3 class="text-sm font-bold text-[#14291b]">Upload Crop Leaf Image</h3>
+          <p class="text-xs text-[#526b58] mt-1">Drag and drop file here, or click to browse</p>
+          <div class="mt-3 flex items-center justify-center gap-2 text-[11px] text-[#526b58]">
+            <span>Supports JPG, PNG, WebP</span>
+            <span>•</span>
+            <span>Up to 12 MB</span>
+          </div>
+        </div>
+
+        <!-- Quick Sample Options -->
+        <div class="bg-white border border-[#d7e3cf] shadow-sm p-4 rounded-2xl">
+          <span class="text-xs font-semibold text-[#526b58] block mb-2">Or test with sample crop leaves:</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="loadPredefinedSample(0)" class="p-2.5 rounded-xl bg-[#f7faf4] hover:bg-amber-50 border border-[#dce8d4] hover:border-amber-300 text-left transition">
+              <span class="text-base block">🍁</span>
+              <span class="text-[11px] font-semibold text-[#14291b] block truncate mt-1">Early Blight</span>
+              <span class="text-[9px] text-[#526b58]">Tomato</span>
+            </button>
+            <button onclick="loadPredefinedSample(1)" class="p-2.5 rounded-xl bg-[#f7faf4] hover:bg-red-50 border border-[#dce8d4] hover:border-red-300 text-left transition">
+              <span class="text-base block">🍂</span>
+              <span class="text-[11px] font-semibold text-[#14291b] block truncate mt-1">Late Blight</span>
+              <span class="text-[9px] text-[#526b58]">Potato</span>
+            </button>
+            <button onclick="loadPredefinedSample(2)" class="p-2.5 rounded-xl bg-[#f7faf4] hover:bg-emerald-50 border border-[#dce8d4] hover:border-emerald-300 text-left transition">
+              <span class="text-base block">🌿</span>
+              <span class="text-[11px] font-semibold text-[#14291b] block truncate mt-1">Healthy</span>
+              <span class="text-[9px] text-[#526b58]">Optimal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Image Preview Card -->
+        <div class="bg-white border border-[#d7e3cf] shadow-sm p-4 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-[#14291b]">Target Image Preview</span>
+            <span id="scan-status-text" class="text-[11px] text-emerald-700 font-semibold font-mono">Awaiting input...</span>
+          </div>
+
+          <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-[#f7faf4] border border-[#dce8d4] flex items-center justify-center">
+            <div id="preview-empty" class="text-center p-6 text-[#526b58]">
+              <span class="text-4xl block mb-2">🍃</span>
+              <span class="text-xs">No image loaded yet.</span>
+            </div>
+
+            <div id="preview-container" class="hidden w-full h-full relative">
+              <img id="preview-img" src="" alt="Selected upload preview" class="w-full h-full object-cover">
+              <div id="scan-laser" class="laser-line hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Diagnostic Findings & Treatment Action Plan -->
+      <div class="lg:col-span-7">
+        <div class="bg-white border border-[#d7e3cf] shadow-sm p-6 rounded-2xl h-full flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#e7efe1] mb-6">
+              <h2 class="text-base font-bold text-[#14291b] flex items-center gap-2">
+                <span>📋 Visual Inspection &amp; Diagnostic Report</span>
+                <span id="res-engine-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">AI</span>
+              </h2>
+              <span id="res-severity-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#f3f7ef] text-[#526b58] border border-[#d7e3cf]">
+                Pending Diagnosis
+              </span>
+            </div>
+
+            <!-- Empty Placeholder -->
+            <div id="diagnosis-empty-placeholder" class="py-20 text-center text-[#526b58] text-xs">
+              <div class="w-12 h-12 rounded-xl bg-[#f3f7ef] text-emerald-700 mx-auto flex items-center justify-center text-2xl mb-3 border border-[#dce8d4]">
+                🔍
+              </div>
+              <p>Upload a photo or connect your phone camera to inspect what is in the image and generate a report.</p>
+            </div>
+
+            <!-- Non-Crop / Unverified Subject Report -->
+            <div id="non-crop-notice" class="hidden space-y-5">
+              <div class="bg-rose-50 border border-rose-200 p-5 rounded-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span id="non-crop-title" class="text-sm font-extrabold text-rose-900">🚫 Non-Crop Image Detected</span>
+                  <span id="non-crop-category" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-rose-800 border border-rose-300">Object</span>
+                </div>
+                <div class="bg-white border border-rose-200/80 rounded-xl p-4">
+                  <span class="text-[11px] font-semibold text-rose-700 uppercase tracking-wide block">What Was Actually Detected:</span>
+                  <p id="non-crop-subject" class="text-base font-extrabold text-[#14291b] mt-1">—</p>
+                  <p id="non-crop-conf" class="text-xs text-[#526b58] mt-1 font-mono"></p>
+                </div>
+              </div>
+
+              <div class="bg-[#f7faf4] border border-[#dce8d4] p-4 rounded-xl">
+                <span class="text-xs font-bold text-[#14291b] block mb-1">📝 Subject Analysis Report:</span>
+                <p id="non-crop-summary" class="text-xs text-[#35523d] leading-relaxed"></p>
+              </div>
+
+              <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                <span class="text-xs font-bold text-amber-900 block mb-1">🌿 How to Get a Crop Disease Report:</span>
+                <p id="non-crop-tips" class="text-xs text-amber-900 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Full Diagnostic Results (Crop / Leaf Verified) -->
+            <div id="diagnosis-results" class="hidden space-y-6">
+              <!-- Header Classification -->
+              <div class="bg-[#f7faf4] border border-[#dce8d4] p-5 rounded-xl">
+                <div id="res-detected-wrap" class="hidden mb-3 pb-3 border-b border-[#dce8d4] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="text-[#526b58] font-medium">Detected Subject: <strong id="res-detected-subject" class="text-[#14291b]">—</strong></span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Verified Botanical Subject</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <span class="text-xs text-[#526b58] block">Host Crop / Plant:</span>
+                    <span id="res-crop-name" class="text-sm font-bold text-[#14291b] block mt-0.5">Tomato (Solanum lycopersicum)</span>
+                  </div>
+                  <div>
+                    <span class="text-xs text-[#526b58] block">Diagnosed Condition:</span>
+                    <span id="res-disease-name" class="text-base font-extrabold text-emerald-700 block mt-0.5">Early Blight</span>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-[#dce8d4] flex items-center justify-between text-xs">
+                  <span id="res-metric-label" class="text-[#526b58]">Measured Stressed Pixel Ratio (RGB Heuristic):</span>
+                  <span id="res-conf-val" class="font-bold text-emerald-700">0.0%</span>
+                </div>
+                <div class="w-full bg-[#dce8d4] rounded-full h-1.5 mt-1 overflow-hidden">
+                  <div id="res-conf-bar" class="bg-emerald-600 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="res-engine-footnote" class="text-[10px] text-[#526b58] mt-2">
+                  Unvalidated RGB colour-threshold screening heuristic (not a trained diagnostic classifier).
+                </p>
+              </div>
+
+              <!-- Pathology Details -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-[#f7faf4] p-4 rounded-xl border border-[#dce8d4]">
+                  <span class="text-xs text-[#526b58] block font-semibold">Suspected Cause / Pathogen</span>
+                  <span id="res-pathogen" class="text-xs font-medium text-[#14291b] mt-1 block">Awaiting image analysis</span>
+                </div>
+                <div class="bg-[#f7faf4] p-4 rounded-xl border border-[#dce8d4]">
+                  <span class="text-xs text-[#526b58] block font-semibold">Severity Tier</span>
+                  <span id="res-severity" class="text-xs font-medium text-[#14291b] mt-1 block">—</span>
+                </div>
+              </div>
+
+              <!-- Characteristic Symptoms -->
+              <div class="bg-[#f7faf4] p-4 rounded-xl border border-[#dce8d4]">
+                <span class="text-xs font-bold text-[#14291b] block mb-1">Observed Findings Summary:</span>
+                <p id="res-symptoms" class="text-xs text-[#35523d] leading-relaxed">
+                  Upload or capture a leaf image to inspect foliage condition.
+                </p>
+              </div>
+
+              <!-- Guidance Strategies -->
+              <div class="space-y-3">
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+                  <span class="text-xs font-bold text-emerald-900 block mb-1">🌱 Cultural &amp; Organic Care:</span>
+                  <p id="res-organic" class="text-xs text-emerald-800 leading-relaxed">
+                    Isolate visibly symptomatic foliage where appropriate and check underside leaf moisture.
+                  </p>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                  <span class="text-xs font-bold text-amber-900 block mb-1">👩‍🌾 Agronomist Consultation &amp; Safety:</span>
+                  <p id="res-chemical" class="text-xs text-amber-900 leading-relaxed">
+                    Verify symptoms in person with a certified agronomist before applying any chemical treatment.
+                  </p>
+                </div>
+
+                <div class="bg-[#f7faf4] p-4 rounded-xl border border-[#dce8d4]">
+                  <span class="text-xs font-bold text-[#14291b] block mb-1">🛡️ Preventive Field Scouting:</span>
+                  <p id="res-prevention" class="text-xs text-[#35523d] leading-relaxed">
+                    Monitor neighbouring plants under natural daylight and maintain balanced drip irrigation.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-[#e7efe1] flex items-center justify-between text-xs text-[#526b58]">
+            <span>Gemini Vision Subject Check + Agronomist Advisory (Always confirm severe cases in person)</span>
+            <button onclick="window.print()" class="text-emerald-700 hover:text-emerald-600 font-semibold transition">
+              🖨️ Print / Save Summary
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- LIVE WEBCAM / DESKTOP STREAM MODAL -->
+  <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-[#0d1f14]/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#cfe0c6] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl text-[#14291b]">
+      <div class="p-4 bg-[#f3f8ef] border-b border-[#d7e3cf] flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[#14291b] flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+          Live Webcam Capture
+        </h3>
+        <button onclick="closeCameraModal()" class="text-[#526b58] hover:text-[#14291b] text-lg font-bold">✕</button>
+      </div>
+
+      <div class="p-4">
+        <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-[#d7e3cf]">
+          <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+          <div class="absolute inset-x-8 inset-y-6 border-2 border-dashed border-emerald-400/70 rounded-xl pointer-events-none flex items-center justify-center">
+            <span class="text-[11px] text-emerald-100 bg-black/60 px-2 py-0.5 rounded">Align crop leaf inside frame</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-[#f3f8ef] border-t border-[#d7e3cf] flex justify-end gap-2">
+        <button onclick="closeCameraModal()" class="px-4 py-2 bg-white hover:bg-[#e7efe1] text-[#35523d] border border-[#cbd9c2] text-xs font-semibold rounded-xl">
+          Cancel
+        </button>
+        <button onclick="captureFromLiveStream()" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold rounded-xl shadow">
+          📸 Capture & Analyze Leaf
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECT MOBILE PHONE AS WIRELESS CAMERA SCANNER MODAL -->
+  <div id="mobile-pairing-modal" class="hidden fixed inset-0 z-50 bg-[#0d1f14]/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#cfe0c6] rounded-3xl max-w-md w-full overflow-hidden shadow-2xl text-[#14291b]">
+      <div class="p-5 bg-[#f3f8ef] border-b border-[#d7e3cf] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xl border border-emerald-300">
+            📱
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-[#14291b]">Connect Mobile Phone</h3>
+            <span class="text-[11px] text-[#526b58]">Wireless Field Camera Scanner</span>
+          </div>
+        </div>
+        <button onclick="closeMobilePairingModal()" class="text-[#526b58] hover:text-[#14291b] text-lg font-bold">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4 text-center">
+        <div id="mobile-pair-status-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+          <span id="mobile-pair-status-text">Waiting for phone to scan QR code...</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl w-44 h-44 mx-auto flex items-center justify-center shadow-md border-2 border-[#cfe0c6]">
+          <div id="mobile-qr-container" class="flex items-center justify-center"></div>
+        </div>
+
+        <p class="text-xs text-[#526b58] leading-relaxed max-w-xs mx-auto">
+          Scan with your smartphone camera, or open the companion portal below:
+        </p>
+
+        <div class="space-y-2 pt-1">
+          <button onclick="openMobilePopup()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span>Open Mobile Viewfinder (Popup Simulation)</span>
+          </button>
+
+          <div class="flex gap-2">
+            <input type="text" id="mobile-link-input" readonly class="flex-1 bg-[#f7faf4] border border-[#cbd9c2] rounded-xl px-3 py-2 text-[11px] text-[#35523d] font-mono select-all">
+            <button onclick="copyMobileLink()" class="px-3 py-2 bg-[#eef4e8] hover:bg-[#e1ebd9] text-[#14291b] text-xs font-semibold rounded-xl border border-[#cbd9c2] transition">
+              Copy Link
+            </button>
+          </div>
+        </div>
+
+        <div class="text-left bg-[#f7faf4] p-3.5 rounded-xl border border-[#dce8d4] text-[11px] text-[#526b58] space-y-1.5">
+          <p class="font-bold text-[#14291b]">Workflow:</p>
+          <p>1. Open link on mobile &rarr; phone requests camera permission.</p>
+          <p>2. Tap <strong>Allow</strong> (or use Native Camera) to capture the leaf.</p>
+          <p>3. Tap the green <strong>Shutter button</strong> to snap the crop leaf.</p>
+          <p>4. Photo transmits here automatically for instant assessment!</p>
+        </div>
+      </div>
+
+      <div class="p-4 bg-[#f3f8ef] border-t border-[#d7e3cf] flex justify-end">
+        <button onclick="closeMobilePairingModal()" class="px-4 py-1.5 rounded-xl bg-white text-[#35523d] border border-[#cbd9c2] text-xs font-semibold hover:bg-[#eef4e8] transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-[#12291b] border-t border-emerald-900/60 py-6 text-xs text-emerald-200/80 text-center">
+    <p>Smart Agriculture Crop Pathology & Field Diagnostics Platform</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="js/qrcode.min.js"></script>
+  <script src="js/detector.js"></script>
+</body>
+</html>
