@@ -1,0 +1,94 @@
+{
+  "model_version": 2,
+  "rounds_total": 2,
+  "finished": true,
+  "waiting_for_clients": 9,
+  "history": [
+    {
+      "version": 0,
+      "accuracy": 27.56,
+      "macro_f1": 23.45,
+      "clients_reported": 9
+    },
+    {
+      "version": 1,
+      "accuracy": 48.56,
+      "macro_f1": 38.94,
+      "clients_reported": 9
+    },
+    {
+      "version": 2,
+      "accuracy": 54.44,
+      "macro_f1": 40.49,
+      "clients_reported": 9
+    }
+  ],
+  "clients": {
+    "farm-1": {
+      "soil": "Clay",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 3
+    },
+    "farm-0": {
+      "soil": "Clay",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 2
+    },
+    "farm-12": {
+      "soil": "Loam",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 2
+    },
+    "farm-2": {
+      "soil": "Clay",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 2
+    },
+    "farm-20": {
+      "soil": "Sandy",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 2
+    },
+    "farm-10": {
+      "soil": "Loam",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 1
+    },
+    "farm-11": {
+      "soil": "Loam",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 1
+    },
+    "farm-21": {
+      "soil": "Sandy",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 3
+    },
+    "farm-22": {
+      "soil": "Sandy",
+      "last_round": 2,
+      "epsilon": null,
+      "local_epochs": 3
+    }
+  },
+  "config": {
+    "mu": 0.0,
+    "sigma": 0.0,
+    "clip_norm": 1.0,
+    "lr": 0.05,
+    "batch_size": 32,
+    "delta": 1e-05,
+    "seed": 0,
+    "rounds": 2
+  },
+  "num_clients_expected": 9,
+  "updated_at": "2026-12-08 01:58:52"
+}
